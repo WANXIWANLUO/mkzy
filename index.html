@@ -264,6 +264,30 @@
         type: 'tipa',
         icon: '🛡️',
         color: 'icon-green'
+      },
+      {
+        url: 'https://github.com/opa334/Dopamine/releases/latest/download/Dopamine.tipa',
+        name: '多巴胺越狱 (Dopamine)',
+        desc: 'Latest — iOS 15-16 越狱工具',
+        type: 'tipa',
+        icon: '🧠',
+        color: 'icon-cyan'
+      },
+      {
+        url: 'https://airscript.oss-cn-hangzhou.aliyuncs.com/ios/ios-tj/AScript-1052-wq.ipa',
+        name: 'AScript',
+        desc: 'iOS 1052 — 自动化脚本工具',
+        type: 'ipa',
+        icon: '📜',
+        color: 'icon-pink'
+      },
+      {
+        url: 'https://airscript.oss-cn-hangzhou.aliyuncs.com/ios/ios-tj/AScript-2201-yq.ipa',
+        name: 'AScript',
+        desc: 'iOS 2201 — 自动化脚本工具',
+        type: 'ipa',
+        icon: '📜',
+        color: 'icon-red'
       }
     ];
 
@@ -300,8 +324,9 @@
     const appList = document.getElementById('appList');
 
     apps.forEach(app => {
-      const downloadUrl = baseUrl + '/' + app.file;
+      const downloadUrl = app.url || (baseUrl + '/' + app.file);
       const installUrl = 'apple-magnifier://install?url=' + encodeURIComponent(downloadUrl);
+      const isExternal = !!app.url;
 
       const card = document.createElement('div');
       card.className = 'app-card';
@@ -314,10 +339,10 @@
           </div>
         </div>
         <div class="app-actions">
-          <button class="btn btn-primary" onclick="handleInstall(event, '${downloadUrl}')">
+          <button class="btn btn-primary" onclick="handleInstall(event, '${encodeURIComponent(downloadUrl)}')">
             ⚡ 安装
           </button>
-          <a class="btn btn-outline" href="${downloadUrl}" download>
+          <a class="btn btn-outline" href="${downloadUrl}" ${isExternal ? 'rel="noopener"' : 'download'}>
             📥 下载
           </a>
         </div>
@@ -326,11 +351,14 @@
     });
 
     // ── 安装处理 ────────────────────────────────
-    function handleInstall(e, downloadUrl) {
+    function handleInstall(e, encodedUrl) {
       e.preventDefault();
 
       // 先尝试弹提示
       showHelpModal();
+
+      // 解码通过 onclick 属性传递的 URL
+      const downloadUrl = decodeURIComponent(encodedUrl);
 
       // 尝试打开巨魔 URL scheme
       const start = Date.now();
