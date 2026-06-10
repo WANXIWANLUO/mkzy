@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>巨魔资源列表</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+    }
+    .container { max-width: 520px; margin: 0 auto; }
+
+    header {
+      text-align: center;
+      padding: 32px 0 24px;
+    }
+    header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+    header p {
+      color: #8888aa;
+      font-size: 14px;
+    }
+
+    .repo-info {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #999;
+    }
+    .repo-info a {
+      color: #6366f1;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .app-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .app-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 18px 16px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+    .app-card:active {
+      background: rgba(255,255,255,0.1);
+      transform: scale(0.98);
+    }
+
+    .app-icon {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+    .app-top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+    .app-meta { flex: 1; min-width: 0; }
+    .app-name {
+      font-size: 17px;
+      font-weight: 600;
+      color: #f0f0f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .app-version {
+      font-size: 13px;
+      color: #8888aa;
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .badge-tipa { background: rgba(99,102,241,0.2); color: #818cf8; }
+    .badge-ipa  { background: rgba(34,197,94,0.2);  color: #4ade80; }
+
+    .app-actions { display: flex; gap: 10px; }
+
+    .btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(99,102,241,0.35);
+    }
+    .btn-primary:active { transform: scale(0.96); opacity: 0.85; }
+
+    .btn-outline {
+      background: rgba(255,255,255,0.08);
+      color: #bbb;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .btn-outline:active { background: rgba(255,255,255,0.14); }
+
+    .toast {
+      position: fixed; top: 20px; left: 50%;
+      transform: translateX(-50%);
+      background: #1e1e2e;
+      color: #e0e0e0;
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 14px;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+
+    .divider {
+      height: 1px;
+      background: rgba(255,255,255,0.06);
+      margin: 8px 0 24px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 32px 0 16px;
+      font-size: 12px;
+      color: #555;
+    }
+    footer a { color: #6366f1; text-decoration: none; }
+
+    /* 文件格式图标颜色 */
+    .icon-purple { background: rgba(139,92,246,0.18); color: #a78bfa; }
+    .icon-green  { background: rgba(34,197,94,0.18);  color: #4ade80; }
+    .icon-blue   { background: rgba(59,130,246,0.18); color: #60a5fa; }
+    .icon-orange { background: rgba(249,115,22,0.18); color: #fb923c; }
+    .icon-cyan   { background: rgba(6,182,212,0.18);  color: #22d3ee; }
+    .icon-pink   { background: rgba(236,72,153,0.18); color: #f472b6; }
+    .icon-red    { background: rgba(239,68,68,0.18);  color: #f87171; }
+
+    /* 安装提示弹窗 */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 998;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: #1a1a2e;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 380px;
+      width: 90%;
+      text-align: center;
+    }
+    .modal h3 { font-size: 18px; color: #f0f0f0; margin-bottom: 12px; }
+    .modal p { font-size: 14px; color: #999; line-height: 1.6; }
+    .modal .btn { margin-top: 20px; width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧌 巨魔资源列表</h1>
+      <p>点击按钮即可通过 TrollStore 快速安装</p>
+    </header>
+
+    <div class="repo-info" id="repoInfo">
+      <span>📁 仓库地址</span>
+      <a id="repoLink" href="#" target="_blank">加载中…</a>
+    </div>
+
+    <div class="app-list" id="appList"></div>
+
+    <div class="divider"></div>
+
+    <footer>
+      <p>页面托管于 <a href="https://pages.github.com" target="_blank">GitHub Pages</a></p>
+      <p style="margin-top:4px">需要已安装 <strong>TrollStore</strong> 才能一键安装</p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-overlay" id="helpModal">
+    <div class="modal">
+      <h3>📥 安装提示</h3>
+      <p>正在尝试通过 <strong>TrollStore</strong> 打开安装。</p>
+      <p style="margin-top:8px">如果未自动跳转，请确认已安装巨魔商店。</p>
+      <button class="btn btn-primary" onclick="closeHelp()">我知道了</button>
+    </div>
+  </div>
+
+  <script>
+    // ── 文件列表配置 ────────────────────────────
+    const apps = [
+      {
+        file: 'Shadowrocket_2.2.56.ipa',
+        name: 'Shadowrocket (小火箭)',
+        desc: 'v2.2.56',
+        type: 'ipa',
+        icon: '🚀',
+        color: 'icon-blue'
+      },
+      {
+        file: 'DowngradeApp_1.2-1.tipa',
+        name: 'DowngradeApp',
+        desc: 'v1.2-1 — App 降级工具',
+        type: 'tipa',
+        icon: '⬇️',
+        color: 'icon-orange'
+      },
+      {
+        file: 'AppsDump3 4.0.8.tipa',
+        name: 'AppsDump3',
+        desc: 'v4.0.8 — IPA 提取解密',
+        type: 'tipa',
+        icon: '📦',
+        color: 'icon-purple'
+      },
+      {
+        file: '屏蔽更新OTADisabler_1.1.0.tipa',
+        name: 'OTA 屏蔽更新',
+        desc: 'v1.1.0 — 禁止系统自动更新',
+        type: 'tipa',
+        icon: '🛡️',
+        color: 'icon-green'
+      }
+    ];
+
+    // ── 获取当前页面基础 URL ──────────────────
+    function getBaseUrl() {
+      const loc = window.location;
+      // GitHub Pages: https://user.github.io/repo/
+      return loc.origin + loc.pathname.replace(/\/$/, '');
+    }
+
+    const baseUrl = getBaseUrl();
+
+    // ── 更新仓库信息 ────────────────────────────
+    (function() {
+      const repoInfo = document.getElementById('repoInfo');
+      // 尝试从 URL 提取 GitHub 仓库地址
+      const match = location.hostname.match(/^(.+)\.github\.io$/);
+      if (match) {
+        const user = match[1];
+        const repo = location.pathname.split('/')[1] || '';
+        const repoUrl = `https://github.com/${user}/${repo}`;
+        document.getElementById('repoLink').href = repoUrl;
+        document.getElementById('repoLink').textContent = `${user}/${repo}`;
+      } else {
+        // 本地开发环境
+        document.getElementById('repoLink').textContent = '本地开发';
+        document.getElementById('repoLink').href = '#';
+        // 隐藏 repo 信息区域
+        repoInfo.style.display = 'none';
+      }
+    })();
+
+    // ── 渲染应用列表 ────────────────────────────
+    const appList = document.getElementById('appList');
+
+    apps.forEach(app => {
+      const downloadUrl = baseUrl + '/' + app.file;
+      const installUrl = 'trollstore://install?url=' + encodeURIComponent(downloadUrl);
+
+      const card = document.createElement('div');
+      card.className = 'app-card';
+      card.innerHTML = `
+        <div class="app-top">
+          <div class="app-icon ${app.color}">${app.icon}</div>
+          <div class="app-meta">
+            <div class="app-name">${app.name}</div>
+            <div class="app-version">${app.desc} <span class="badge badge-${app.type}">.${app.type}</span></div>
+          </div>
+        </div>
+        <div class="app-actions">
+          <button class="btn btn-primary" onclick="handleInstall(event, '${downloadUrl}')">
+            ⚡ 安装
+          </button>
+          <a class="btn btn-outline" href="${downloadUrl}" download>
+            📥 下载
+          </a>
+        </div>
+      `;
+      appList.appendChild(card);
+    });
+
+    // ── 安装处理 ────────────────────────────────
+    function handleInstall(e, downloadUrl) {
+      e.preventDefault();
+
+      // 先尝试弹提示
+      showHelpModal();
+
+      const installUrl = 'trollstore://install?url=' + encodeURIComponent(downloadUrl);
+
+      // 尝试打开 TrollStore URL scheme
+      const start = Date.now();
+      window.location.href = installUrl;
+
+      // 2 秒后检测是否跳转成功
+      setTimeout(() => {
+        // 如果页面没被 hidden（TrollStore 没打开），提示用户
+        if (!document.hidden && Date.now() - start < 2500) {
+          showToast('未检测到 TrollStore，请确认已安装巨魔商店');
+        }
+      }, 2000);
+    }
+
+    // ── Toast 提示 ──────────────────────────────
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // ── 帮助弹窗 ────────────────────────────────
+    function showHelpModal() {
+      document.getElementById('helpModal').classList.add('active');
+    }
+    function closeHelp() {
+      document.getElementById('helpModal').classList.remove('active');
+    }
+    document.getElementById('helpModal').addEventListener('click', function(e) {
+      if (e.target === this) closeHelp();
+    });
+  </script>
+</body>
+</html>
