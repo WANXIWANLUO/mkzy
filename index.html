@@ -301,7 +301,7 @@
 
     apps.forEach(app => {
       const downloadUrl = baseUrl + '/' + app.file;
-      const installUrl = 'trollstore://install?url=' + encodeURIComponent(downloadUrl);
+      const installUrl = 'apple-magnifier://install?url=' + encodeURIComponent(downloadUrl);
 
       const card = document.createElement('div');
       card.className = 'app-card';
@@ -332,11 +332,9 @@
       // 先尝试弹提示
       showHelpModal();
 
-      const installUrl = 'trollstore://install?url=' + encodeURIComponent(downloadUrl);
-
-      // 尝试打开 TrollStore URL scheme
+      // 尝试打开巨魔 URL scheme
       const start = Date.now();
-      window.location.href = installUrl;
+      window.location.href = 'apple-magnifier://install?url=' + encodeURIComponent(downloadUrl);
 
       // 2 秒后检测是否跳转成功
       setTimeout(() => {
