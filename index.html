@@ -6,207 +6,320 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>巨魔资源列表</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
-      color: #e0e0e0;
-      min-height: 100vh;
-      padding: 20px 16px 40px;
-    }
-    .container { max-width: 520px; margin: 0 auto; }
+    /* ── 设计系统：Supabase Dark ──────────────────
+     * 品牌绿：#3ecf8e (brand) / #00c573 (link)
+     * 背景：  #171717 (page) / #0f0f0f (button)
+     * 文字：  #fafafa (primary) / #b4b4b4 (secondary) / #898989 (muted)
+     * 边框：  #242424 (subtle) / #2e2e2e (standard) / #363636 (prominent)
+     * 圆角：  6px (ghost) / 16px (cards) / 9999px (pill)
+     * 字体：  主体 Circular → 降级系统字体
+     * 阴影：  暗色主题近乎零阴影，深度由边框层级传达
+     * ───────────────────────────────────────────── */
 
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Circular', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      background: #171717;
+      color: #fafafa;
+      min-height: 100vh;
+      padding: 0 16px 48px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .container { max-width: 560px; margin: 0 auto; }
+
+    /* ── 头部 ──────────────────────────────────── */
     header {
-      text-align: center;
-      padding: 32px 0 24px;
+      text-align: left;
+      padding: 40px 0 28px;
     }
     header h1 {
       font-size: 28px;
-      font-weight: 700;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6, #a855f7);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 8px;
+      font-weight: 400;
+      color: #fafafa;
+      line-height: 1.15;
+      letter-spacing: -0.32px;
+      margin-bottom: 6px;
     }
     header p {
-      color: #8888aa;
       font-size: 14px;
+      font-weight: 400;
+      color: #898989;
+      line-height: 1.43;
     }
 
+    /* ── 仓库信息栏 ────────────────────────────── */
     .repo-info {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 12px;
-      padding: 12px 16px;
-      margin-bottom: 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding: 16px 20px;
+      margin-bottom: 32px;
+      background: #171717;
+      border: 1px solid #2e2e2e;
+      border-radius: 16px;
       font-size: 13px;
-      color: #999;
+      color: #898989;
+      font-weight: 400;
+    }
+    .repo-info span {
+      font-family: 'Source Code Pro', 'Menlo', 'Consolas', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #b4b4b4;
     }
     .repo-info a {
-      color: #6366f1;
+      color: #00c573;
       text-decoration: none;
+      font-weight: 500;
+      font-size: 13px;
       word-break: break-all;
+      text-align: right;
+      transition: opacity 0.15s ease;
+    }
+    .repo-info a:hover {
+      opacity: 0.8;
     }
 
-    .app-list { display: flex; flex-direction: column; gap: 12px; }
+    /* ── 分割线 ────────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: #242424;
+      margin: 8px 0 32px;
+    }
+
+    /* ── 应用卡片列表 ──────────────────────────── */
+    .app-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
 
     .app-card {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.08);
+      background: #171717;
+      border: 1px solid #2e2e2e;
       border-radius: 16px;
-      padding: 18px 16px;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      transition: all 0.2s ease;
+      padding: 20px;
+      transition: border-color 0.2s ease;
     }
     .app-card:active {
-      background: rgba(255,255,255,0.1);
-      transform: scale(0.98);
+      border-color: #363636;
     }
 
-    .app-icon {
-      width: 52px; height: 52px;
-      border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 26px;
-      flex-shrink: 0;
+    .app-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
     }
-    .app-top { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+
+    /* 应用图标 */
+    .app-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      border: 1px solid #363636;
+    }
+    .icon-purple { background: rgba(139,92,246,0.14); color: #a78bfa; border-color: rgba(139,92,246,0.25); }
+    .icon-green  { background: rgba(62,207,142,0.14);  color: #3ecf8e; border-color: rgba(62,207,142,0.25); }
+    .icon-blue   { background: rgba(59,130,246,0.14);  color: #60a5fa; border-color: rgba(59,130,246,0.25); }
+    .icon-orange { background: rgba(249,115,22,0.14);  color: #fb923c; border-color: rgba(249,115,22,0.25); }
+    .icon-cyan   { background: rgba(6,182,212,0.14);   color: #22d3ee; border-color: rgba(6,182,212,0.25); }
+    .icon-pink   { background: rgba(236,72,153,0.14);  color: #f472b6; border-color: rgba(236,72,153,0.25); }
+    .icon-red    { background: rgba(239,68,68,0.14);   color: #f87171; border-color: rgba(239,68,68,0.25); }
+
     .app-meta { flex: 1; min-width: 0; }
+
     .app-name {
-      font-size: 17px;
-      font-weight: 600;
-      color: #f0f0f0;
+      font-size: 18px;
+      font-weight: 400;
+      color: #fafafa;
+      line-height: 1.40;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-    .app-version {
-      font-size: 13px;
-      color: #8888aa;
-      margin-top: 2px;
+      letter-spacing: -0.16px;
     }
 
+    .app-version {
+      font-size: 13px;
+      font-weight: 400;
+      color: #898989;
+      margin-top: 3px;
+      line-height: 1.43;
+    }
+
+    /* 类型徽章 */
     .badge {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 6px;
       font-size: 11px;
       font-weight: 500;
+      line-height: 1.4;
+      font-family: 'Source Code Pro', 'Menlo', 'Consolas', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
     }
-    .badge-tipa { background: rgba(99,102,241,0.2); color: #818cf8; }
-    .badge-ipa  { background: rgba(34,197,94,0.2);  color: #4ade80; }
+    .badge-tipa {
+      background: rgba(62,207,142,0.12);
+      color: #3ecf8e;
+      border: 1px solid rgba(62,207,142,0.2);
+    }
+    .badge-ipa {
+      background: rgba(59,130,246,0.12);
+      color: #60a5fa;
+      border: 1px solid rgba(59,130,246,0.2);
+    }
 
-    .app-actions { display: flex; gap: 10px; }
+    .app-actions {
+      display: flex;
+      gap: 10px;
+    }
 
+    /* ── 按钮系统 ──────────────────────────────── */
     .btn {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 12px 16px;
+      padding: 10px 24px;
       border: none;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 600;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
       cursor: pointer;
       text-decoration: none;
-      transition: all 0.2s;
+      line-height: 1.14;
+      transition: all 0.15s ease;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      white-space: nowrap;
     }
 
+    /* 主按钮：Pill 形状，品牌绿色 */
     .btn-primary {
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(99,102,241,0.35);
+      background: #3ecf8e;
+      color: #0f0f0f;
+      border: 1px solid #3ecf8e;
     }
-    .btn-primary:active { transform: scale(0.96); opacity: 0.85; }
+    .btn-primary:active {
+      background: #2dd47a;
+      border-color: #2dd47a;
+      transform: scale(0.97);
+    }
 
+    /* 外框按钮：暗色 Pill */
     .btn-outline {
-      background: rgba(255,255,255,0.08);
-      color: #bbb;
-      border: 1px solid rgba(255,255,255,0.12);
+      background: transparent;
+      color: #b4b4b4;
+      border: 1px solid #393939;
     }
-    .btn-outline:active { background: rgba(255,255,255,0.14); }
+    .btn-outline:active {
+      background: rgba(255,255,255,0.06);
+      border-color: #4d4d4d;
+      color: #fafafa;
+    }
 
+    /* ── Toast 提示 ────────────────────────────── */
     .toast {
-      position: fixed; top: 20px; left: 50%;
+      position: fixed;
+      top: 20px;
+      left: 50%;
       transform: translateX(-50%);
-      background: #1e1e2e;
-      color: #e0e0e0;
-      border: 1px solid rgba(255,255,255,0.15);
+      background: #0f0f0f;
+      color: #fafafa;
+      border: 1px solid #363636;
       padding: 12px 24px;
-      border-radius: 12px;
+      border-radius: 9999px;
       font-size: 14px;
+      font-weight: 400;
+      line-height: 1.14;
       z-index: 999;
       opacity: 0;
-      transition: opacity 0.3s;
+      transition: opacity 0.25s ease;
       pointer-events: none;
+      white-space: nowrap;
     }
     .toast.show { opacity: 1; }
 
-    .divider {
-      height: 1px;
-      background: rgba(255,255,255,0.06);
-      margin: 8px 0 24px;
-    }
-
+    /* ── 页脚 ──────────────────────────────────── */
     footer {
       text-align: center;
-      padding: 32px 0 16px;
+      padding: 40px 0 8px;
       font-size: 12px;
-      color: #555;
+      font-weight: 400;
+      color: #898989;
+      line-height: 1.33;
     }
-    footer a { color: #6366f1; text-decoration: none; }
+    footer a {
+      color: #00c573;
+      text-decoration: none;
+    }
+    footer a:hover { opacity: 0.8; }
 
-    /* 文件格式图标颜色 */
-    .icon-purple { background: rgba(139,92,246,0.18); color: #a78bfa; }
-    .icon-green  { background: rgba(34,197,94,0.18);  color: #4ade80; }
-    .icon-blue   { background: rgba(59,130,246,0.18); color: #60a5fa; }
-    .icon-orange { background: rgba(249,115,22,0.18); color: #fb923c; }
-    .icon-cyan   { background: rgba(6,182,212,0.18);  color: #22d3ee; }
-    .icon-pink   { background: rgba(236,72,153,0.18); color: #f472b6; }
-    .icon-red    { background: rgba(239,68,68,0.18);  color: #f87171; }
-
-    /* 安装提示弹窗 */
+    /* ── 帮助弹窗 ──────────────────────────────── */
     .modal-overlay {
       display: none;
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,0.6);
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
       z-index: 998;
-      align-items: center; justify-content: center;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
     }
     .modal-overlay.active { display: flex; }
+
     .modal {
-      background: #1a1a2e;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 20px;
-      padding: 24px;
-      max-width: 380px;
+      background: #171717;
+      border: 1px solid #363636;
+      border-radius: 16px;
+      padding: 28px 24px;
+      max-width: 360px;
       width: 90%;
       text-align: center;
     }
-    .modal h3 { font-size: 18px; color: #f0f0f0; margin-bottom: 12px; }
-    .modal p { font-size: 14px; color: #999; line-height: 1.6; }
-    .modal .btn { margin-top: 20px; width: 100%; }
+    .modal h3 {
+      font-size: 18px;
+      font-weight: 400;
+      color: #fafafa;
+      margin-bottom: 12px;
+      line-height: 1.40;
+      letter-spacing: -0.16px;
+    }
+    .modal p {
+      font-size: 14px;
+      font-weight: 400;
+      color: #898989;
+      line-height: 1.6;
+    }
+    .modal .btn {
+      margin-top: 24px;
+      width: 100%;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>🧌 巨魔资源列表</h1>
+      <h1>巨魔资源列表</h1>
       <p>点击按钮即可通过 TrollStore 快速安装</p>
     </header>
 
     <div class="repo-info" id="repoInfo">
-      <span>📁 仓库地址</span>
-      <a id="repoLink" href="#" target="_blank">加载中…</a>
+      <span>仓库地址</span>
+      <a id="repoLink" href="#" target="_blank" rel="noopener">加载中…</a>
     </div>
 
     <div class="app-list" id="appList"></div>
@@ -214,7 +327,7 @@
     <div class="divider"></div>
 
     <footer>
-      <p>页面托管于 <a href="https://pages.github.com" target="_blank">GitHub Pages</a></p>
+      <p>页面托管于 <a href="https://pages.github.com" target="_blank" rel="noopener">GitHub Pages</a></p>
       <p style="margin-top:4px">需要已安装 <strong>TrollStore</strong> 才能一键安装</p>
     </footer>
   </div>
@@ -223,10 +336,10 @@
 
   <div class="modal-overlay" id="helpModal">
     <div class="modal">
-      <h3>📥 安装提示</h3>
+      <h3>安装提示</h3>
       <p>正在尝试通过 <strong>TrollStore</strong> 打开安装。</p>
       <p style="margin-top:8px">如果未自动跳转，请确认已安装巨魔商店。</p>
-      <button class="btn btn-primary" onclick="closeHelp()">我知道了</button>
+      <button class="btn btn-primary" onclick="closeHelp()">已了解</button>
     </div>
   </div>
 
@@ -235,8 +348,8 @@
     const apps = [
       {
         file: 'Shadowrocket_2.2.56.ipa',
-        name: 'Shadowrocket (小火箭)',
-        desc: 'v2.2.56',
+        name: 'Shadowrocket',
+        desc: 'v2.2.56 — 网络代理工具',
         type: 'ipa',
         icon: '🚀',
         color: 'icon-blue'
@@ -267,7 +380,7 @@
       },
       {
         url: 'https://github.com/opa334/Dopamine/releases/latest/download/Dopamine.tipa',
-        name: '多巴胺越狱 (Dopamine)',
+        name: 'Dopamine',
         desc: 'Latest — iOS 15-16 越狱工具',
         type: 'tipa',
         icon: '🧠',
@@ -294,7 +407,6 @@
     // ── 获取当前页面基础 URL ──────────────────
     function getBaseUrl() {
       const loc = window.location;
-      // GitHub Pages: https://user.github.io/repo/
       return loc.origin + loc.pathname.replace(/\/$/, '');
     }
 
@@ -303,7 +415,6 @@
     // ── 更新仓库信息 ────────────────────────────
     (function() {
       const repoInfo = document.getElementById('repoInfo');
-      // 尝试从 URL 提取 GitHub 仓库地址
       const match = location.hostname.match(/^(.+)\.github\.io$/);
       if (match) {
         const user = match[1];
@@ -312,10 +423,8 @@
         document.getElementById('repoLink').href = repoUrl;
         document.getElementById('repoLink').textContent = `${user}/${repo}`;
       } else {
-        // 本地开发环境
         document.getElementById('repoLink').textContent = '本地开发';
         document.getElementById('repoLink').href = '#';
-        // 隐藏 repo 信息区域
         repoInfo.style.display = 'none';
       }
     })();
@@ -340,10 +449,10 @@
         </div>
         <div class="app-actions">
           <button class="btn btn-primary" onclick="handleInstall(event, '${encodeURIComponent(downloadUrl)}')">
-            ⚡ 安装
+            安装
           </button>
           <a class="btn btn-outline" href="${downloadUrl}" ${isExternal ? 'rel="noopener"' : 'download'}>
-            📥 下载
+            下载
           </a>
         </div>
       `;
@@ -353,20 +462,11 @@
     // ── 安装处理 ────────────────────────────────
     function handleInstall(e, encodedUrl) {
       e.preventDefault();
-
-      // 先尝试弹提示
       showHelpModal();
-
-      // 解码通过 onclick 属性传递的 URL
       const downloadUrl = decodeURIComponent(encodedUrl);
-
-      // 尝试打开巨魔 URL scheme
       const start = Date.now();
       window.location.href = 'apple-magnifier://install?url=' + encodeURIComponent(downloadUrl);
-
-      // 2 秒后检测是否跳转成功
       setTimeout(() => {
-        // 如果页面没被 hidden（TrollStore 没打开），提示用户
         if (!document.hidden && Date.now() - start < 2500) {
           showToast('未检测到 TrollStore，请确认已安装巨魔商店');
         }
